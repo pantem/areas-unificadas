@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Unificación de Información</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Sistema de Unificación de Información</h1>
+        <div id="userInfo" class="user-info"></div>
+        <button id="logoutButton" class="logout-button">Cerrar Sesión</button>
+    </header>
+    <main>
+        <!-- Login Section -->
+        <section id="loginSection" class="login-section">
+            <h2>Iniciar Sesión</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Usuario:</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña:</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginArea">Área (solo para usuarios de área):</label>
+                    <input type="text" id="loginArea" placeholder="Ej: Administración, Gastos, Rentas, Jurídico">
+                </div>
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+            <div id="loginResult"></div>
+        </section>
+
+        <!-- App Section (initially hidden) -->
+        <section id="appSection" class="app-section" style="display: none;">
+            <!-- Navigation Tabs (populated by JS) -->
+            <div id="navTabs" class="nav-tabs"></div>
+
+            <!-- Tab: Dashboard -->
+            <div id="tab-dashboard" class="tab-content">
+                <section class="dashboard-section">
+                    <h2>Dashboard</h2>
+                    <div id="dashboard">
+                        <p>Cargando datos...</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Tab: Area content (populated by JS on tab click) -->
+            <div id="tab-area-content" class="tab-content" style="display:none;"></div>
+
+            <!-- Tab: Admin Usuarios + Áreas -->
+            <div id="tab-admin" class="tab-content" style="display:none;">
+                <section class="admin-section">
+                    <h2>Administración de Usuarios</h2>
+                    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+                        <input type="text" id="adminSearchInput" placeholder="Buscar por usuario o área...">
+                        <button id="adminSearchBtn">Buscar</button>
+                        <button id="addUserBtn" style="margin-left:auto;">+ Nuevo Usuario</button>
+                    </div>
+                    <table id="adminUsersTable">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Área</th>
+                                <th>Activo</th>
+                                <th>Creado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="adminPagination" class="pagination-controls"></div>
+
+                    <hr style="margin:2rem 0;">
+
+                    <h2>Administración de Áreas</h2>
+                    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+                        <input type="text" id="newAreaInput" placeholder="Nombre del área nueva...">
+                        <button id="addAreaBtn">+ Agregar Área</button>
+                    </div>
+                    <div id="areaFormResult"></div>
+                    <table id="areasTable">
+                        <thead>
+                            <tr>
+                                <th>Área</th>
+                                <th>Creado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <!-- User Form Modal -->
+    <div id="userModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3 id="userModalTitle">Nuevo Usuario</h3>
+            <form id="userForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label>Usuario:</label>
+                    <input type="text" id="formUsername" required minlength="3">
+                </div>
+                <div class="form-group" id="passwordFieldGroup">
+                    <label>Contraseña:</label>
+                    <input type="password" id="formPassword" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>Rol:</label>
+                    <select id="formRole">
+                        <option value="area_user">Usuario de Área</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+                <div class="form-group" id="formAreaGroup">
+                    <label>Área:</label>
+                    <select id="formAreaSelect"></select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="cancelUserBtn">Cancelar</button>
+                    <button type="submit" id="saveUserBtn">Guardar</button>
+                </div>
+            </form>
+            <div id="userFormResult"></div>
+        </div>
+    </div>
+
+    <!-- Inmueble Edit Modal -->
+    <div id="inmuebleModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Editar Inmueble</h3>
+            <form id="inmuebleForm">
+                <input type="hidden" id="editInmuebleId">
+                <div class="form-group">
+                    <label>Inmueble ID:</label>
+                    <input type="text" id="editInmuebleIdDisplay" readonly style="background:#eee;">
+                </div>
+                <div id="editInmuebleAreaGroup" class="form-group" style="display:none;">
+                    <label>Área:</label>
+                    <input type="text" id="editInmuebleArea">
+                </div>
+                <h4 style="margin-bottom:0.5rem;">Campos</h4>
+                <div id="editInmuebleFieldsContainer" style="max-height:400px;overflow-y:auto;">
+                    <!-- Dynamic fields injected here -->
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="cancelInmuebleBtn">Cancelar</button>
+                    <button type="submit" id="saveInmuebleBtn">Guardar</button>
+                </div>
+            </form>
+            <div id="inmuebleFormResult"></div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
